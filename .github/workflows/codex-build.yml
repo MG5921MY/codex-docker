@@ -22,6 +22,7 @@ env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository_owner }}/codex-cli
   DEFAULT_CHANNEL: stable
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   resolve-release:
@@ -98,6 +99,13 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Normalize image name
+        id: image
+        shell: bash
+        run: |
+          OWNER_LOWER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          echo "name=${OWNER_LOWER}/codex-cli" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -117,7 +125,7 @@ jobs:
       - name: Check whether image tag already exists
         id: exists
         run: |
-          if docker buildx imagetools inspect "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ needs.resolve-release.outputs.version }}" >/dev/null 2>&1; then
+          if docker buildx imagetools inspect "${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:${{ needs.resolve-release.outputs.version }}" >/dev/null 2>&1; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
@@ -128,11 +136,12 @@ jobs:
         run: |
           VERSION="${{ needs.resolve-release.outputs.version }}"
           CHANNEL="${{ needs.resolve-release.outputs.channel }}"
-          TAGS="${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${VERSION}"
+          IMAGE="${{ env.REGISTRY }}/${{ steps.image.outputs.name }}"
+          TAGS="${IMAGE}:${VERSION}"
           if [ "$CHANNEL" = "stable" ]; then
-            TAGS="${TAGS},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest"
+            TAGS="${TAGS},${IMAGE}:latest"
           else
-            TAGS="${TAGS},${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:edge"
+            TAGS="${TAGS},${IMAGE}:edge"
           fi
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
 
