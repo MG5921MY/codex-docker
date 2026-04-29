@@ -1,0 +1,9 @@
+# Codex CLI 配置示例
+# 复制为 config.toml 并填入你的配置
+
+model = "gpt-5.5"
+provider = "openai"
+
+[providers.openai]
+api_key = "sk-your-key-here"
+base_url = "https://your-domain.com/v1"

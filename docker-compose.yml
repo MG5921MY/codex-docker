@@ -1,0 +1,14 @@
+services:
+  codex:
+    image: ${CODEX_IMAGE:-ghcr.io/mg5921my/codex-cli:latest}
+    container_name: codex-cli
+    stdin_open: true
+    tty: true
+    restart: "no"
+    environment:
+      - RUST_LOG=${RUST_LOG:-codex_core=info,codex_tui=info,codex_rmcp_client=info}
+    volumes:
+      - ./workspace:/workspace
+      - ./.codex:/root/.codex
+      - ./config/config.toml:/root/.codex/config.toml:ro
+    working_dir: /workspace

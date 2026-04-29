@@ -1,0 +1,4 @@
+workspace/
+config/config.toml
+.codex/
+*.tar.gz
